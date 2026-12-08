@@ -33,30 +33,32 @@ RUN mkdir -p /app/apps/web/public
 ENV NODE_ENV=production
 RUN cd apps/web && bun run build
 
-# Stage 2: Runtime (standalone)
-FROM oven/bun:slim AS runtime
+# Stage 2: Runtime (standalone, Node 22)
+# Next.js standalone output is officially supported on Node; Bun stays the
+# build/dev runtime. Node also gives us a predictable heap ceiling for counting
+# against the container's cgroup memory limit.
+FROM node:22-slim AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=production
 ENV PORT=3001
 ENV HOSTNAME=0.0.0.0
+ENV NODE_OPTIONS=--max-old-space-size=1024
 
-# Install curl (required by the Docker health check) and create a non-root runtime user
+# Install curl (required by the Docker health check)
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
-  && rm -rf /var/lib/apt/lists/* \
-  && groupadd --system --gid 1001 appgroup \
-  && useradd --system --uid 1001 --gid appgroup --no-create-home appuser
+  && rm -rf /var/lib/apt/lists/*
 
 # Copy Next.js standalone output
-COPY --from=builder --chown=appuser:appgroup /app/apps/web/.next/standalone ./
-COPY --from=builder --chown=appuser:appgroup /app/apps/web/.next/static ./apps/web/.next/static
-COPY --from=builder --chown=appuser:appgroup /app/apps/web/public ./apps/web/public
+COPY --from=builder --chown=node:node /app/apps/web/.next/standalone ./
+COPY --from=builder --chown=node:node /app/apps/web/.next/static ./apps/web/.next/static
+COPY --from=builder --chown=node:node /app/apps/web/public ./apps/web/public
 
 # Next standalone output nests the executable server under apps/web.
 WORKDIR /app/apps/web
 
-USER appuser
+USER node
 
 EXPOSE 3001
 
-CMD ["bun", "run", "server.js"]
+CMD ["node", "server.js"]
