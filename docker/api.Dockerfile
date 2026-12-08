@@ -1,5 +1,5 @@
 # Stage 1: Install dependencies
-FROM oven/bun:slim AS deps
+FROM oven/bun:1.4.5-slim AS deps
 WORKDIR /app
 
 # Copy root workspace files
@@ -26,7 +26,7 @@ COPY apps/api ./apps/api
 RUN bun run --filter @portfolio/api build
 
 # Stage 3: Runtime
-FROM oven/bun:slim AS runtime
+FROM oven/bun:1.4.5-slim AS runtime
 WORKDIR /app
 
 # Install curl (required by the Docker health check) and create a non-root runtime user

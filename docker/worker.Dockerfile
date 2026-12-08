@@ -1,5 +1,5 @@
 # Stage 1: Install dependencies (with native build tools for sharp)
-FROM oven/bun:slim AS deps
+FROM oven/bun:1.4.5-slim AS deps
 WORKDIR /app
 
 # Install libvips and build tools needed by sharp
@@ -35,7 +35,7 @@ COPY apps/worker ./apps/worker
 RUN bun run --filter @portfolio/worker build
 
 # Stage 3: Runtime
-FROM oven/bun:slim AS runtime
+FROM oven/bun:1.4.5-slim AS runtime
 WORKDIR /app
 
 # Install libvips runtime dependency for sharp and create non-root runtime user

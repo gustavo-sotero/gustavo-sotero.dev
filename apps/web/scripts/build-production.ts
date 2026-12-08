@@ -16,7 +16,7 @@ export { BUILD_ENV_DEFAULTS };
 interface ProductionBuildResult {
   exitCode: number;
   success: boolean;
-  signalCode?: string;
+  signalCode?: string | number;
 }
 
 export function resolveProductionBuildEnv(source: NodeJS.ProcessEnv): {

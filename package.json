@@ -4,7 +4,10 @@
   "type": "module",
   "private": true,
   "overrides": {
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.5"
+    }
   },
   "workspaces": [
     "apps/*",
@@ -36,18 +39,18 @@
     "build:web": "bun run --filter @portfolio/web build"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.12",
-    "@types/bun": "^1.4.1",
-    "concurrently": "^10.0.5",
-    "path-to-regexp": "^8.4.2",
+    "@biomejs/biome": "^2.6.10",
+    "@types/bun": "^1.4.5",
+    "concurrently": "^10.1.0",
+    "path-to-regexp": "^9.0.1",
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "brace-expansion": "^5.0.9",
-    "drizzle-orm": "^0.45.2",
+    "brace-expansion": "^5.1.4",
+    "drizzle-orm": "^0.45.4",
     "esbuild": "^0.28.2",
-    "minimatch": "^10.2.6",
-    "rollup": "^4.63.1",
-    "zod": "^4.5.4"
+    "minimatch": "^11.0.12",
+    "rollup": "^4.70.1",
+    "zod": "^4.6.7"
   }
 }
