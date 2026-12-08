@@ -23,6 +23,12 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   output: 'standalone',
   cacheComponents: true,
+  // The Next image optimizer loads `sharp` at runtime. Its native binary is
+  // resolved dynamically (per platform), so file tracing misses it and
+  // `/_next/image` fails inside the standalone output.
+  outputFileTracingIncludes: {
+    '/**': ['./node_modules/sharp/**', './node_modules/@img/**'],
+  },
   turbopack: {
     root: workspaceRoot,
   },

@@ -54,6 +54,11 @@ COPY --from=builder --chown=node:node /app/apps/web/.next/standalone ./
 COPY --from=builder --chown=node:node /app/apps/web/.next/static ./apps/web/.next/static
 COPY --from=builder --chown=node:node /app/apps/web/public ./apps/web/public
 
+# Next's image optimizer loads `sharp` through a dynamic require, so file tracing
+# keeps the package in the Bun store without recreating the workspace symlink.
+# Restore it so `require('sharp')` resolves from the standalone server.
+RUN ln -sfn /app/node_modules/.bun/sharp@*/node_modules/sharp /app/node_modules/sharp
+
 # Next standalone output nests the executable server under apps/web.
 WORKDIR /app/apps/web
 
