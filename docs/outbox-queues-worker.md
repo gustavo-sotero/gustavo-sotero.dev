@@ -15,6 +15,8 @@ Queue names are the single source of truth in `packages/shared/src/constants/que
 
 DLQ queues (`telegram-notifications-dlq`, `image-optimize-dlq`) hold jobs that exhausted all retry attempts.
 
+Redis memory capacity, queue growth signals, and the per-container memory limits are documented in [`memory-operations.md`](./memory-operations.md).
+
 ## Transactional Outbox
 
 Image optimization, scheduled post publishing, and AI generation runs use a transactional outbox to guarantee at-least-once delivery. The flow:
