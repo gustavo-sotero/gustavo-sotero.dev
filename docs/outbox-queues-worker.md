@@ -4,14 +4,14 @@
 
 Queue names are the single source of truth in `packages/shared/src/constants/queues.ts` (`QUEUE_NAMES`). Both the API (`apps/api/src/lib/queues.ts`) and the worker (`apps/worker/src/queues.ts`) import from this constant — there is no separate name list in either app.
 
-| Queue | Producer | Consumer |
-|-------|---------|---------|
-| `telegram-notifications` | API `enqueueTelegramNotification` | Worker `telegram.ts` |
-| `analytics-events` | API `enqueueAnalyticsEvent` | Worker analytics job |
-| `image-optimize` | Outbox relay | Worker `image-optimize.ts` |
-| `post-publish` | Outbox relay | Worker `post-publish.ts` |
-| `ai-post-draft-generation` | Outbox relay | Worker `ai-post-draft-generation.ts` |
-| `ai-post-topic-generation` | Outbox relay | Worker `ai-post-topic-generation.ts` |
+| Queue                      | Producer                          | Consumer                             |
+| -------------------------- | --------------------------------- | ------------------------------------ |
+| `telegram-notifications`   | API `enqueueTelegramNotification` | Worker `telegram.ts`                 |
+| `analytics-events`         | API `enqueueAnalyticsEvent`       | Worker analytics job                 |
+| `image-optimize`           | Outbox relay                      | Worker `image-optimize.ts`           |
+| `post-publish`             | Outbox relay                      | Worker `post-publish.ts`             |
+| `ai-post-draft-generation` | Outbox relay                      | Worker `ai-post-draft-generation.ts` |
+| `ai-post-topic-generation` | Outbox relay                      | Worker `ai-post-topic-generation.ts` |
 
 DLQ queues (`telegram-notifications-dlq`, `image-optimize-dlq`) hold jobs that exhausted all retry attempts.
 
@@ -27,6 +27,7 @@ Image optimization, scheduled post publishing, and AI generation runs use a tran
 4. On success the relay marks the row as `processed`. On failure it increments `attempts` and logs the failure class.
 
 **Failure classes:**
+
 - `UNSUPPORTED_EVENT_TYPE` — unknown `eventType`; logged as error, retried until `OUTBOX_MAX_ATTEMPTS` (5).
 - `INVALID_PAYLOAD` — schema validation failed; logged as error, retried.
 - `QUEUE_PUBLISH_FAILURE` — `queue.add()` threw; the job was never enqueued.
@@ -37,6 +38,7 @@ Image optimization, scheduled post publishing, and AI generation runs use a tran
 ## Relay Observability
 
 After each poll cycle the relay emits a structured log entry (`Outbox relay: cycle complete`) with:
+
 - `backlogSize` — pending rows eligible for processing.
 - `oldestPendingAgeMs` — age of the oldest pending row.
 - `cycleDurationMs` — wall-clock duration of the cycle.
@@ -78,22 +80,20 @@ Production Compose uses a lightweight worker healthcheck instead of a deep queue
 
 The `image-optimize` worker job uses two processing paths depending on MIME type:
 
-| MIME Type | Engine | Output |
-|-----------|--------|--------|
-| `image/jpeg`, `image/png`, `image/webp` | **`Bun.Image`** (native, no addon) | WebP variants at 400 px and 800 px |
-| `image/gif` (animated, pages > 1) | **`sharp`** | GIF variants at 400 px and 800 px — format preserved |
-| `image/gif` (static) | **`sharp`** | WebP variants at 400 px and 800 px |
+| MIME Type                               | Engine                             | Output                                               |
+| --------------------------------------- | ---------------------------------- | ---------------------------------------------------- |
+| `image/jpeg`, `image/png`, `image/webp` | **`Bun.Image`** (native, no addon) | WebP variants at 400 px and 800 px                   |
+| `image/gif` (animated, pages > 1)       | **`sharp`**                        | GIF variants at 400 px and 800 px — format preserved |
+| `image/gif` (static)                    | **`sharp`**                        | WebP variants at 400 px and 800 px                   |
 
 **Why `sharp` is retained for GIF:** `Bun.Image` does not support GIF encode on Linux (only GIF decode). All GIF paths therefore go through `sharp`. This is a platform limitation, not a preference. The worker Dockerfile keeps `libvips` and native build tools to support the GIF path.
 
 The worker JPEG/PNG/WebP path and the seed cover pipeline both reuse the shared helper `buildPortableWebpVariants` from `packages/shared/src/lib/image-variants.ts`, which wraps `Bun.Image` with the same `fit: inside` and `withoutEnlargement` contract. `sharp` is no longer a `devDependency` of `apps/api`.
 
-
-
-| Artifact | Location |
-|----------|---------|
-| DB schema | `packages/shared/src/db/schema/` |
-| Drizzle config | `apps/api/drizzle.config.ts` |
-| Migration files | `drizzle/` (repository root) |
+| Artifact        | Location                         |
+| --------------- | -------------------------------- |
+| DB schema       | `packages/shared/src/db/schema/` |
+| Drizzle config  | `apps/api/drizzle.config.ts`     |
+| Migration files | `drizzle/` (repository root)     |
 
 Migrations are generated from schema changes via `bun run db:generate` (root). They are applied via `bun run db:migrate`. The CI `api-schema-smoke` job runs migrations against a fresh PostgreSQL instance and executes `audit-schema-parity.ts` to confirm schema/DB parity after every merge.

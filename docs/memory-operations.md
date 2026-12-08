@@ -51,11 +51,11 @@ curl -sf http://localhost:3000/health   # from inside the network, or via the pr
 
 Expected limits after this plan's deployment (bytes):
 
-| Service | Limit | `HostConfig.Memory` |
-|---------|-------|---------------------|
-| `api` | 512 MiB | `536870912` |
-| `worker` | 768 MiB | `805306368` |
-| `web` | 1536 MiB | `1610612736` |
+| Service  | Limit    | `HostConfig.Memory` |
+| -------- | -------- | ------------------- |
+| `api`    | 512 MiB  | `536870912`         |
+| `worker` | 768 MiB  | `805306368`         |
+| `web`    | 1536 MiB | `1610612736`        |
 
 If any value is `0`, the deployed Compose version ignored `deploy.resources`; replace that
 service's block with `mem_limit: 512m` (etc.) and redeploy.

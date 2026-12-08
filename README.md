@@ -86,58 +86,58 @@ Todos os caminhos abaixo são **internos** (o que o Hono recebe após o proxy re
 
 ### Públicas
 
-| Rota                | Descrição                                          |
-| ------------------- | -------------------------------------------------- |
-| `GET /health`       | Liveness check                                     |
-| `GET /ready`        | Readiness check (DB + Redis + schema parity)       |
-| `/posts`            | Posts do blog publicados                           |
-| `/projects`         | Projetos publicados                                |
-| `/skills`           | Catálogo público de skills para hero, Stack & Skills, projetos, experiências, currículo web e PDF |
-| `/tags`             | Taxonomia pública de posts para chips e filtros (`?source=post`; sem `source` retorna as tags públicas de posts) |
-| `/comments`         | Envio de comentários anônimos                      |
-| `/contact`          | Envio de formulário de contato                     |
-| `/developer/profile` | Dados do perfil (bio, disponibilidade)            |
+| Rota                 | Descrição                                                                                                                                                                                      |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /health`        | Liveness check                                                                                                                                                                                 |
+| `GET /ready`         | Readiness check (DB + Redis + schema parity)                                                                                                                                                   |
+| `/posts`             | Posts do blog publicados                                                                                                                                                                       |
+| `/projects`          | Projetos publicados                                                                                                                                                                            |
+| `/skills`            | Catálogo público de skills para hero, Stack & Skills, projetos, experiências, currículo web e PDF                                                                                              |
+| `/tags`              | Taxonomia pública de posts para chips e filtros (`?source=post`; sem `source` retorna as tags públicas de posts)                                                                               |
+| `/comments`          | Envio de comentários anônimos                                                                                                                                                                  |
+| `/contact`           | Envio de formulário de contato                                                                                                                                                                 |
+| `/developer/profile` | Dados do perfil (bio, disponibilidade)                                                                                                                                                         |
 | `GET /resume`        | **Agregado do currículo**: profile estático + experience, education, skills e projects em um único round-trip (sem contagens; consumido pela página `/curriculo` e pela rota `/curriculo.pdf`) |
-| `/experience`       | Experiências profissionais                         |
-| `/education`        | Formação acadêmica                                 |
-| `GET /feed.xml`     | RSS 2.0 (posts publicados)                         |
-| `GET /sitemap.xml`  | Sitemap XML (rotas públicas + slugs publicados)    |
-| `GET /doc`          | Swagger UI (documentação interativa da API)        |
-| `GET /doc/spec`     | Spec OpenAPI 3.1 (JSON)                            |
+| `/experience`        | Experiências profissionais                                                                                                                                                                     |
+| `/education`         | Formação acadêmica                                                                                                                                                                             |
+| `GET /feed.xml`      | RSS 2.0 (posts publicados)                                                                                                                                                                     |
+| `GET /sitemap.xml`   | Sitemap XML (rotas públicas + slugs publicados)                                                                                                                                                |
+| `GET /doc`           | Swagger UI (documentação interativa da API)                                                                                                                                                    |
+| `GET /doc/spec`      | Spec OpenAPI 3.1 (JSON)                                                                                                                                                                        |
 
 ### Autenticação
 
-| Rota                         | Descrição                                    |
-| ---------------------------- | -------------------------------------------- |
-| `POST /auth/github/start`    | Inicia o fluxo OAuth com GitHub              |
-| `GET /auth/github/callback`  | Callback OAuth — emite JWT + cookie CSRF     |
-| `POST /auth/logout`          | Limpa os cookies de sessão                   |
+| Rota                        | Descrição                                |
+| --------------------------- | ---------------------------------------- |
+| `POST /auth/github/start`   | Inicia o fluxo OAuth com GitHub          |
+| `GET /auth/github/callback` | Callback OAuth — emite JWT + cookie CSRF |
+| `POST /auth/logout`         | Limpa os cookies de sessão               |
 
 ### Admin (JWT + CSRF obrigatórios)
 
 Todas as rotas admin têm o prefixo `/admin`. GETs de detalhe usam `:slug`; PATCH/DELETE usam `:id`.
 
-| Domínio de rota           | Descrição                                        |
-| ------------------------- | ------------------------------------------------ |
-| `/admin/posts`            | CMS — posts do blog                              |
+| Domínio de rota           | Descrição                                                                  |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `/admin/posts`            | CMS — posts do blog                                                        |
 | `/admin/posts/generate/*` | Assistente IA para sugerir temas e gerar drafts (assíncronos, persistidos) |
-| `/admin/projects`         | CMS — projetos                                   |
-| `/admin/skills`           | Gerenciamento do catálogo de skills              |
-| `/admin/tags`             | Gerenciamento de tags de posts                   |
-| `/admin/experience`       | Experiências profissionais                       |
-| `/admin/education`        | Formação acadêmica                               |
-| `/admin/comments`         | Moderação de comentários (aprovar/rejeitar)      |
-| `/admin/contacts`         | Gerenciamento de mensagens de contato            |
-| `/admin/uploads`          | Upload via presigned URL + pipeline de confirmação |
-| `/admin/analytics`        | Resumo de pageviews + top posts                  |
-| `/admin/jobs`             | Endpoints operacionais de jobs                   |
-| `/admin/jobs/dlq`         | Contagem de filas DLQ                            |
+| `/admin/projects`         | CMS — projetos                                                             |
+| `/admin/skills`           | Gerenciamento do catálogo de skills                                        |
+| `/admin/tags`             | Gerenciamento de tags de posts                                             |
+| `/admin/experience`       | Experiências profissionais                                                 |
+| `/admin/education`        | Formação acadêmica                                                         |
+| `/admin/comments`         | Moderação de comentários (aprovar/rejeitar)                                |
+| `/admin/contacts`         | Gerenciamento de mensagens de contato                                      |
+| `/admin/uploads`          | Upload via presigned URL + pipeline de confirmação                         |
+| `/admin/analytics`        | Resumo de pageviews + top posts                                            |
+| `/admin/jobs`             | Endpoints operacionais de jobs                                             |
+| `/admin/jobs/dlq`         | Contagem de filas DLQ                                                      |
 
 ### Next.js interno (apenas serviço web)
 
-| Rota                           | Descrição                                         |
-| ------------------------------ | ------------------------------------------------- |
-| `POST /_internal/revalidate`   | Revalidação ISR on-demand por tag (secret obrigatório) |
+| Rota                         | Descrição                                              |
+| ---------------------------- | ------------------------------------------------------ |
+| `POST /_internal/revalidate` | Revalidação ISR on-demand por tag (secret obrigatório) |
 
 ---
 
@@ -195,27 +195,27 @@ bun run dev:web      # Web em http://localhost:3001
 
 ## Scripts Disponíveis
 
-| Script                         | Descrição                                          |
-| ------------------------------ | -------------------------------------------------- |
-| `bun run dev`                  | Inicia todos os processos (api + worker + web)     |
-| `bun run dev:api`              | API em modo watch                                  |
-| `bun run dev:worker`           | Worker em modo watch                               |
-| `bun run dev:web`              | Servidor de desenvolvimento Next.js                |
-| `bun run db:migrate`           | Aplica migrações do Drizzle                        |
-| `bun run db:seed`              | Popula o banco com dados de exemplo                |
+| Script                         | Descrição                                                |
+| ------------------------------ | -------------------------------------------------------- |
+| `bun run dev`                  | Inicia todos os processos (api + worker + web)           |
+| `bun run dev:api`              | API em modo watch                                        |
+| `bun run dev:worker`           | Worker em modo watch                                     |
+| `bun run dev:web`              | Servidor de desenvolvimento Next.js                      |
+| `bun run db:migrate`           | Aplica migrações do Drizzle                              |
+| `bun run db:seed`              | Popula o banco com dados de exemplo                      |
 | `bun run db:audit:schema`      | Verifica paridade de schema (exit 1 se objetos ausentes) |
-| `bun run db:backfill:comments` | Re-renderiza comentários legados para HTML sanitizado |
-| `bun run db:generate`          | Gera novas migrações a partir de mudanças no schema |
-| `bun run db:studio`            | Abre o Drizzle Studio (GUI do banco)               |
-| `bun run lint`                 | Executa o linter Biome                             |
-| `bun run format`               | Formata o código com Biome                         |
-| `bun run check`                | Lint + format com auto-fix                         |
-| `bun run test`                 | Executa todos os testes do workspace               |
-| `bun run test:services`        | Sobe a infraestrutura de teste isolada             |
-| `bun run build`                | Executa os smokes de build de API/worker + build web |
-| `bun run build:api`            | Smoke de build da API (`tsc --noEmit`)             |
-| `bun run build:worker`         | Smoke de build do worker (`tsc --noEmit`)          |
-| `bun run build:web`            | Build de produção do app Next.js                   |
+| `bun run db:backfill:comments` | Re-renderiza comentários legados para HTML sanitizado    |
+| `bun run db:generate`          | Gera novas migrações a partir de mudanças no schema      |
+| `bun run db:studio`            | Abre o Drizzle Studio (GUI do banco)                     |
+| `bun run lint`                 | Executa o linter Biome                                   |
+| `bun run format`               | Formata o código com Biome                               |
+| `bun run check`                | Lint + format com auto-fix                               |
+| `bun run test`                 | Executa todos os testes do workspace                     |
+| `bun run test:services`        | Sobe a infraestrutura de teste isolada                   |
+| `bun run build`                | Executa os smokes de build de API/worker + build web     |
+| `bun run build:api`            | Smoke de build da API (`tsc --noEmit`)                   |
+| `bun run build:worker`         | Smoke de build do worker (`tsc --noEmit`)                |
+| `bun run build:web`            | Build de produção do app Next.js                         |
 
 > Use sempre `bun run test`, nunca `bun test` diretamente. O monorepo depende de configurações per-workspace do Vitest (`jsdom`, setup files, aliases de módulo). Executar o test runner nativo do Bun diretamente gera falhas enganosas como `document is not defined`.
 
@@ -227,10 +227,10 @@ bun run dev:web      # Web em http://localhost:3001
 
 Os scripts de banco de dados têm contratos de variáveis de ambiente intencionalmente menores que o runtime da API:
 
-| Contexto | Variáveis necessárias |
-| --- | --- |
-| **Scripts de BD** (`db:migrate`, `db:seed`, `db:audit:schema`, `db:backfill:comments`) | Apenas `DATABASE_URL` (+ `NODE_ENV` opcional) |
-| **Runtime da API** (`dev:api`, `start`) | Contrato completo — todas as variáveis em `.env` |
+| Contexto                                                                               | Variáveis necessárias                            |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| **Scripts de BD** (`db:migrate`, `db:seed`, `db:audit:schema`, `db:backfill:comments`) | Apenas `DATABASE_URL` (+ `NODE_ENV` opcional)    |
+| **Runtime da API** (`dev:api`, `start`)                                                | Contrato completo — todas as variáveis em `.env` |
 
 Os scripts de BD locais (`bun run db:*`) passam `--env-file .env` explicitamente para carregar o `.env` do repositório. Em CI, os scripts de BD são invocados diretamente com `bun run --no-env-file ...` e apenas a variável necessária é injetada via `env:` no step do workflow — sem depender da leitura automática de `.env`.
 
@@ -257,16 +257,19 @@ Isso garante que migrações e audits de schema possam rodar em pipelines de CI 
 Para `apps/web`, as variáveis são divididas entre build-time e runtime:
 
 **Build-time** (`docker/web.Dockerfile` ARG/ENV):
+
 - `NEXT_PUBLIC_API_URL`
 - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
 - `NEXT_PUBLIC_S3_PUBLIC_DOMAIN`
 
 **Runtime** (`docker-compose.yml` serviço web):
+
 - `REVALIDATE_SECRET`
 - `API_INTERNAL_URL` (recomendado no Docker: `http://api:3000`)
 - `API_PUBLIC_URL` (opcional, fallback server-side fora da rede Docker)
 
 Chamadas server-side resolvem a URL base com a seguinte precedência:
+
 1. `API_INTERNAL_URL` (rede interna, preferencial)
 2. `API_PUBLIC_URL` (origem pública da API para SSR)
 3. `NEXT_PUBLIC_API_URL` (fallback compatível com o browser)
@@ -331,6 +334,7 @@ bun run --env-file .env apps/api/src/db/audit-schema-parity.ts
 ```
 
 Objetos verificados:
+
 - `table:skills` — catálogo canônico de skills
 - `table:project_skills` — pivô entre projetos e skills
 - `table:experience_skills` — pivô entre experience e skills
@@ -372,6 +376,7 @@ Significa que o banco é alcançável mas um ou mais objetos obrigatórios estã
 5. Se o audit ainda falhar após as migrações, investigue `__drizzle_migrations` — pode haver uma entrada de migração faltando ou que não foi aplicada com sucesso
 
 Caso específico do rollout de skills:
+
 - Se `__drizzle_migrations` já contém `0005_add_skills` mas `skills`, `project_skills` ou `experience_skills` continuam ausentes, aplique a migration de reparo forward `0007_repair_skills_catalog` com `bun run db:migrate`.
 - Esse reparo é idempotente e existe para bancos que registraram a migration histórica sem materializar os objetos do catálogo de skills.
 
@@ -380,6 +385,7 @@ Caso específico do rollout de skills:
 Se `POST /admin/posts` retornar `400 VALIDATION_ERROR` com `field: tagIds`, significa que um ou mais IDs submetidos não existem na tabela `tags`. Isso é comportamento correto — substitui a falha opaca `500` que ocorria anteriormente. Projetos e experience usam `skillIds` exclusivamente.
 
 Para diagnosticar:
+
 ```sql
 -- Verifique se os IDs existem (substitua pelos IDs do erro)
 SELECT id, name FROM tags WHERE id IN (<ids_do_cliente>);
@@ -419,12 +425,12 @@ Quando uma rota admin retorna a página 404 customizada em produção mas funcio
 
 ## Endpoints de Saúde
 
-| Endpoint        | Descrição                              |
-| --------------- | -------------------------------------- |
-| `GET /health`   | Liveness — processo está no ar         |
+| Endpoint        | Descrição                                   |
+| --------------- | ------------------------------------------- |
+| `GET /health`   | Liveness — processo está no ar              |
 | `GET /ready`    | Readiness — DB + Redis + paridade de schema |
-| `GET /doc`      | Swagger UI (documentação interativa)   |
-| `GET /doc/spec` | Spec OpenAPI 3.1 (JSON)                |
+| `GET /doc`      | Swagger UI (documentação interativa)        |
+| `GET /doc/spec` | Spec OpenAPI 3.1 (JSON)                     |
 
 > `/doc` e `/doc/*` usam uma exceção de CSP escopada por rota (o Swagger UI exige assets inline e `cdn.jsdelivr.net`). A CSP global mais restrita permanece ativa em todas as demais rotas.
 

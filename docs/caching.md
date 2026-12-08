@@ -2,11 +2,11 @@
 
 ## Layers
 
-| Layer | Mechanism | Where |
-|-------|-----------|-------|
-| API in-process | `cached(key, ttl, fn)` in `apps/api/src/lib/cache.ts` | Services: posts, projects, skills, tags, analytics |
-| Next.js Data Cache | `'use cache'` + `cacheLife` + `cacheTag` | `apps/web/src/lib/data/public/` loaders |
-| On-demand invalidation | `revalidateTag(tag)` via `POST /_internal/revalidate` | Called from API after write operations |
+| Layer                  | Mechanism                                             | Where                                              |
+| ---------------------- | ----------------------------------------------------- | -------------------------------------------------- |
+| API in-process         | `cached(key, ttl, fn)` in `apps/api/src/lib/cache.ts` | Services: posts, projects, skills, tags, analytics |
+| Next.js Data Cache     | `'use cache'` + `cacheLife` + `cacheTag`              | `apps/web/src/lib/data/public/` loaders            |
+| On-demand invalidation | `revalidateTag(tag)` via `POST /_internal/revalidate` | Called from API after write operations             |
 
 ## API Cache
 
@@ -31,6 +31,7 @@ High-traffic public reads were reshaped to avoid paying for totals or oversized 
 Web-side loaders tag their cache entries with constants from `apps/web/src/lib/data/public/cache-tags.ts`. Tag names are reused across loaders so that on-demand invalidation via `revalidateTag` is predictable.
 
 Relevant tags:
+
 - `TAG_HOME` — all home aggregate entries.
 - `TAG_POSTS_LIST` — all post list entries (home + blog list).
 - `TAG_PROJECTS_LIST` — all project list entries (home + projects page).
@@ -59,8 +60,8 @@ Any write operation that touches a section visible on the home page should call 
 
 `cacheLife` parameters in web loaders:
 
-| Section | `stale` | `revalidate` | `expire` |
-|---------|---------|--------------|---------|
-| Posts/Experience/Education/Home aggregate | 300 s | 300 s | 3600 s |
-| Resume aggregate | 300 s | 300 s | 3600 s |
-| Skills/Tags | 3600 s | 3600 s | 86400 s |
+| Section                                   | `stale` | `revalidate` | `expire` |
+| ----------------------------------------- | ------- | ------------ | -------- |
+| Posts/Experience/Education/Home aggregate | 300 s   | 300 s        | 3600 s   |
+| Resume aggregate                          | 300 s   | 300 s        | 3600 s   |
+| Skills/Tags                               | 3600 s  | 3600 s       | 86400 s  |

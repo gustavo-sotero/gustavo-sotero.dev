@@ -7,11 +7,13 @@ The public home page needs data from 6 content domains (posts, projects, skills,
 ## Solution: GET /home
 
 `GET /home` returns all home sections in a single response. It:
+
 - Makes parallel DB queries for each domain internally.
 - Returns fixed-size, editorial sets (no pagination metadata, no COUNT queries).
 - Caches at the service layer via each domain's existing cached service.
 
 **Response shape:**
+
 ```json
 {
   "success": true,
@@ -42,6 +44,7 @@ With `'use cache'`, concurrent calls from Suspense boundaries within the same re
 ## Budget Invariant
 
 The budget test in `apps/web/src/lib/data/public/home.test.ts` asserts:
+
 - `getHomeAggregate()` calls `apiServerGet` **exactly once**.
 - The call target is `/home`.
 - `apiServerGetPaginated` is **never called** from the aggregate path.

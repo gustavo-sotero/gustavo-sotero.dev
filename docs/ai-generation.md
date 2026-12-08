@@ -11,14 +11,14 @@ Both flows use the same pattern: create a run record in the DB, enqueue a job vi
 
 ## Endpoints
 
-| Action | Endpoint | Notes |
-|--------|---------|-------|
-| Create topic run | `POST /admin/posts/generate/topic-runs` | Returns `202` + `{ runId }` |
-| Poll topic run | `GET /admin/posts/generate/topic-runs/:id` | Returns run status/result |
-| Create draft run | `POST /admin/posts/generate/draft-runs` | Returns `202` + `{ runId }` |
-| Poll draft run | `GET /admin/posts/generate/draft-runs/:id` | Returns run status/result |
-| Read/write config | `GET/PUT /admin/posts/generate/config` | Model selection + provider routing |
-| List available models | `GET /admin/posts/generate/models` | Live from OpenRouter |
+| Action                | Endpoint                                   | Notes                              |
+| --------------------- | ------------------------------------------ | ---------------------------------- |
+| Create topic run      | `POST /admin/posts/generate/topic-runs`    | Returns `202` + `{ runId }`        |
+| Poll topic run        | `GET /admin/posts/generate/topic-runs/:id` | Returns run status/result          |
+| Create draft run      | `POST /admin/posts/generate/draft-runs`    | Returns `202` + `{ runId }`        |
+| Poll draft run        | `GET /admin/posts/generate/draft-runs/:id` | Returns run status/result          |
+| Read/write config     | `GET/PUT /admin/posts/generate/config`     | Model selection + provider routing |
+| List available models | `GET /admin/posts/generate/models`         | Live from OpenRouter               |
 
 Legacy synchronous endpoints (`POST /topics`, `POST /draft`) remain available for diagnostics and compatibility with the admin assistant UI.
 
@@ -31,6 +31,7 @@ queued → running → validating → completed
 ```
 
 Stage transitions:
+
 - `resolving-config` → `building-prompt` → `requesting-provider` → `normalizing-output` → `canonicalizing-tags` → `validating-output` → `persisting-result` → `completed`
 
 Heartbeat (`lastHeartbeatAt`) is updated at each stage transition. A stale heartbeat after the timeout window indicates a stuck worker.
@@ -68,6 +69,7 @@ Asynchronous run polling keeps the lower-level `error.kind` field from the worke
 ## Tag Canonicalization
 
 Suggested tag names are canonicalized before the run result is stored:
+
 1. Exact matches to existing tags (case-insensitive) are replaced with the canonical name.
 2. Near-matches are resolved using the shared `aiTagNormalizer` in `packages/shared/src/lib/aiTagNormalizer.ts`.
 3. Unknown tags are created at draft acceptance time (not during generation).
