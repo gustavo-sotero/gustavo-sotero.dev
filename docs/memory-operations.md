@@ -70,7 +70,13 @@ Dokploy manages the Redis instance; this repository does not change its configur
 - The worker logs `Redis maxmemory is unset — queues can grow unbounded` once per boot when
   `maxmemory` is `0`, and stays silent when the command is blocked or unavailable.
 - Queue failure retention is bounded in `apps/api/src/lib/queues.ts`: telegram keeps 500 failed
-  jobs, image optimize keeps 200, DLQs keep their own bounded history.
+  jobs, image optimize keeps 200.
+- The DLQs (`telegram-notifications-dlq`, `image-optimize-dlq`) are **not** trimmed: the worker
+  copies each exhausted job there with no job options and nothing consumes those queues
+  (`apps/worker/src/lib/worker-registry.ts:87`), so `dbsize` grows by one per failed job that
+  exhausts its retries. That is expected, and the `dbsize` alert below catches it. After a
+  review, drain a DLQ with a one-off BullMQ script (`queue.obliterate()` per queue instance in
+  `apps/worker/src/queues.ts`) or delete its keys during a maintenance window.
 
 ## 4. Changing the limits
 
@@ -97,9 +103,14 @@ Apply these in order; each step is independently sufficient to recover service.
 2. **Raise the cgroup limit next** (symptom: a legitimate render still exceeds the container
    limit). Increase `web` memory in `docker-compose.yml` (for example 2048M) and redeploy.
 3. **Revert the web runtime to Bun last** (symptom: the Next standalone server misbehaves on
-   Node). In `docker/web.Dockerfile`, restore `FROM oven/bun:slim AS runtime` and
-   `CMD ["bun", "run", "server.js"]`, then rebuild. The Bun image already installs `curl` for
-   the healthcheck.
+   Node). In `docker/web.Dockerfile`, restore the runtime stage that existed before this plan
+   (`git show <commit-before-the-web-change>:docker/web.Dockerfile`) and re-add the sharp
+   symlink `RUN`. Do not copy only `FROM oven/bun:slim AS runtime` and the `CMD`: the Bun slim
+   image has **no `node` user** and **no `curl`**, so the current `--chown=node:node` / `USER
+   node` lines fail the build, and the healthcheck loses its binary. The edits that must come
+   with the old base image are: install `curl`, create `appuser` (uid 1001), use
+   `--chown=appuser:appgroup`, `USER appuser`, and `CMD ["bun", "run", "server.js"]`. Dropping
+   the sharp symlink also reverts `/_next/image` to a 500 until sharp resolves again.
 4. **Restore unbounded queue failure history only as a last resort.** In
    `apps/api/src/lib/queues.ts`, set `removeOnFail: false` again for telegram/image if the
    bounded history prevents an active investigation; revert once the incident closes.
