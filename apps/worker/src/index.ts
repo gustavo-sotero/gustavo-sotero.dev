@@ -3,6 +3,7 @@ import { getLogger, setupLogger } from './config/logger';
 await setupLogger();
 
 import { QUEUE_CATALOG, QUEUE_NAMES } from '@portfolio/shared/constants/queues';
+import { startMemoryTelemetry } from '@portfolio/shared/lib/memory-telemetry';
 import { parseRedisUrl } from '@portfolio/shared/lib/redis';
 import { client as pgClient } from './config/db';
 import { env } from './config/env';
@@ -211,10 +212,14 @@ const queueObservabilityInterval = setInterval(() => {
     });
   });
 }, QUEUE_OBSERVABILITY_INTERVAL_MS);
+// One snapshot on boot, then one every MEMORY_TELEMETRY_INTERVAL_MS.
+const stopMemoryTelemetry = startMemoryTelemetry(logger);
 
 // ── Graceful Shutdown ─────────────────────────────────────────────────────────
 async function shutdown(signal: string): Promise<void> {
   logger.info('Worker received shutdown signal', { signal });
+
+  stopMemoryTelemetry();
 
   // Stop outbox relay before closing connections
   clearInterval(outboxInterval);

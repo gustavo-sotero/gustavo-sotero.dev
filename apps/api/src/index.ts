@@ -5,6 +5,7 @@ import { getLogger, setupLogger } from './config/logger';
 // since those imports execute top-level code.
 await setupLogger();
 
+import { startMemoryTelemetry } from '@portfolio/shared/lib/memory-telemetry';
 import { app } from './app';
 import { pgClient } from './config/db';
 import { env } from './config/env';
@@ -28,11 +29,17 @@ logger.info('Server started', {
   pid: process.pid,
 });
 
+// ── Memory Telemetry ──────────────────────────────────────────────────────────
+// One snapshot on boot, then one every MEMORY_TELEMETRY_INTERVAL_MS.
+const stopMemoryTelemetry = startMemoryTelemetry(logger);
+
 // ── Graceful Shutdown ─────────────────────────────────────────────────────────
 async function shutdown(signal: string): Promise<void> {
   logger.info('Received shutdown signal — closing gracefully', { signal });
 
   try {
+    stopMemoryTelemetry();
+
     // Stop accepting new requests
     server.stop();
     logger.info('HTTP server stopped');

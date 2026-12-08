@@ -14,10 +14,17 @@ const health = new Hono<AppEnv>();
  * No external checks — only confirms the process is running.
  */
 health.get('/health', (c) => {
+  const memory = process.memoryUsage();
+
   return successResponse(c, {
     status: 'ok',
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
+    memory: {
+      rss: memory.rss,
+      heapUsed: memory.heapUsed,
+      heapTotal: memory.heapTotal,
+    },
   });
 });
 

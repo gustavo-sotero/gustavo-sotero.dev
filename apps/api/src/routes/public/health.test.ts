@@ -42,7 +42,12 @@ describe('health routes', () => {
     const response = await app.request('/health');
     const body = (await response.json()) as {
       success: boolean;
-      data: { status: string; uptime: number; timestamp: string };
+      data: {
+        status: string;
+        uptime: number;
+        timestamp: string;
+        memory?: { rss?: number; heapUsed?: number; heapTotal?: number };
+      };
     };
 
     expect(response.status).toBe(200);
@@ -50,6 +55,9 @@ describe('health routes', () => {
     expect(body.data.status).toBe('ok');
     expect(typeof body.data.uptime).toBe('number');
     expect(typeof body.data.timestamp).toBe('string');
+    expect(typeof body.data.memory?.rss).toBe('number');
+    expect(typeof body.data.memory?.heapUsed).toBe('number');
+    expect(typeof body.data.memory?.heapTotal).toBe('number');
   });
 
   it('GET /ready returns readiness success when db, redis and schema are healthy', async () => {
