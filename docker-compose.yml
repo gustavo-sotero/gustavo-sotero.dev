@@ -4,6 +4,10 @@ services:
       context: .
       dockerfile: docker/api.Dockerfile
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
     expose:
       - '3000'
     environment:
@@ -44,6 +48,10 @@ services:
       context: .
       dockerfile: docker/worker.Dockerfile
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 768M
     depends_on:
       api:
         condition: service_healthy
@@ -81,6 +89,10 @@ services:
         NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY}
         NEXT_PUBLIC_S3_PUBLIC_DOMAIN: ${NEXT_PUBLIC_S3_PUBLIC_DOMAIN}
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
     expose:
       - '3001'
     environment:
