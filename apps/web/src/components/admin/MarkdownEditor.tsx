@@ -34,6 +34,8 @@ function MermaidBlock({ source }: { source: string }) {
         mermaid.initialize({
           startOnLoad: false,
           theme,
+          look: 'classic',
+          layout: 'dagre',
           securityLevel: 'strict',
           fontFamily: 'var(--font-mono-jetbrains, monospace)',
         });

@@ -20,10 +20,15 @@ async function loadMermaid() {
 /**
  * Client Component that initializes Mermaid diagrams after the HTML is mounted.
  *
- * Security: uses `securityLevel: 'strict'` (Mermaid v11 default). In v11, strict mode
- * sanitizes URLs and encodes raw HTML within diagram labels — it does NOT use iframes
- * (that is `securityLevel: 'sandbox'`). The diagram source itself is safe because it
- * came from admin-controlled Markdown processed through rehype-sanitize on the backend.
+ * Security: uses `securityLevel: 'strict'` (Mermaid default). In strict mode,
+ * it sanitizes URLs and encodes raw HTML within diagram labels — it does NOT use
+ * iframes (that is `securityLevel: 'sandbox'`). The diagram source itself is safe
+ * because it came from admin-controlled Markdown processed through rehype-sanitize
+ * on the backend.
+ *
+ * Rendering: Mermaid 12 changed its defaults (ELK layout, redux/neo look), so we
+ * pin `layout: 'dagre'` and `look: 'classic'` to keep the diagrams looking like
+ * they did before the upgrade.
  *
  * Backend generates <div class="mermaid" data-content="<base64>"> placeholders;
  * this component decodes them and calls mermaid.run() client-side.
@@ -59,6 +64,8 @@ export function MermaidRenderer({ html }: MermaidRendererProps) {
         mermaid.initialize({
           startOnLoad: false,
           theme,
+          look: 'classic',
+          layout: 'dagre',
           securityLevel: 'strict',
           fontFamily: 'var(--font-mono-jetbrains, monospace)',
         });
