@@ -15,11 +15,17 @@ let configured = false;
 const appRootDir = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const logsDir = resolve(appRootDir, 'logs');
 
+/** Rotate a log file once it reaches 10 MiB, keeping 5 backups (~60 MiB/process). */
+export const LOG_ROTATION_MAX_SIZE_BYTES = 10 * 1024 * 1024;
+export const LOG_ROTATION_MAX_FILES = 5;
+
 export interface SetupLoggerOptions {
   nodeEnv?: LoggerEnv['NODE_ENV'];
   configureImpl?: typeof configure;
   mkdirImpl?: typeof mkdir;
-  loadFileSinkModule?: () => Promise<Pick<typeof import('@logtape/file'), 'getFileSink'>>;
+  loadFileSinkModule?: () => Promise<
+    Pick<typeof import('@logtape/file'), 'getFileSink' | 'getRotatingFileSink'>
+  >;
 }
 
 /**
@@ -67,14 +73,19 @@ export async function setupLogger(options: SetupLoggerOptions = {}): Promise<voi
   if (nodeEnv !== 'test') {
     try {
       await mkdirImpl(logsDir, { recursive: true });
-      const { getFileSink } = await loadFileSinkModule();
+      const { getRotatingFileSink } = await loadFileSinkModule();
 
       // Human-readable file for quick tail -f
-      sinks.file = getFileSink(resolve(logsDir, 'api.log'));
+      sinks.file = getRotatingFileSink(resolve(logsDir, 'api.log'), {
+        maxSize: LOG_ROTATION_MAX_SIZE_BYTES,
+        maxFiles: LOG_ROTATION_MAX_FILES,
+      });
 
       // Structured JSONL for post-incident analysis, jq, or log aggregators
-      sinks.jsonl = getFileSink(resolve(logsDir, 'api.jsonl'), {
+      sinks.jsonl = getRotatingFileSink(resolve(logsDir, 'api.jsonl'), {
         formatter: jsonlFormatter,
+        maxSize: LOG_ROTATION_MAX_SIZE_BYTES,
+        maxFiles: LOG_ROTATION_MAX_FILES,
       });
     } catch {
       // @logtape/file might not be installed in minimal setups

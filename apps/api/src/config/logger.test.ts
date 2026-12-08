@@ -23,6 +23,12 @@ type LoggerConfig = {
 // ── Shared helpers ────────────────────────────────────────────────────────────
 
 /**
+ * Captures calls to the rotating file sink factory so rotation options can be
+ * asserted without touching the filesystem.
+ */
+const rotatingMock = vi.fn((_path: string, _options?: unknown) => (() => {}) as never);
+
+/**
  * Build a fresh `setupLogger` import with the given NODE_ENV and capture
  * the config passed to `configure()`.
  */
@@ -37,9 +43,10 @@ async function buildLogger(nodeEnv: SetupLoggerOptions['nodeEnv']): Promise<Logg
 
   const mkdirImpl: NonNullable<SetupLoggerOptions['mkdirImpl']> = async () => undefined;
 
-  // Provide a fake file sink so tests don't depend on @logtape/file being installed
+  // Provide fake file sinks so tests don't depend on @logtape/file being installed
   const loadFileSinkModule: NonNullable<SetupLoggerOptions['loadFileSinkModule']> = async () => ({
     getFileSink: (_path: string, _options?: unknown) => (() => {}) as never,
+    getRotatingFileSink: rotatingMock,
   });
 
   await setupLogger({
@@ -54,6 +61,7 @@ async function buildLogger(nodeEnv: SetupLoggerOptions['nodeEnv']): Promise<Logg
 }
 
 afterEach(() => {
+  vi.clearAllMocks();
   resetLoggerStateForTests();
 });
 
@@ -145,5 +153,26 @@ describe('setupLogger() — production/development environment', () => {
     const config = await buildLogger('production');
     const metaLogger = config.loggers.find((l) => l.category.join(':') === 'logtape:meta');
     expect(metaLogger?.sinks).not.toContain('jsonl');
+  });
+
+  it('rotates both file sinks at 10 MiB with 5 backups', async () => {
+    await buildLogger('production');
+
+    expect(rotatingMock).toHaveBeenCalledWith(
+      expect.stringContaining('api.log'),
+      expect.objectContaining({
+        maxSize: 10 * 1024 * 1024,
+        maxFiles: 5,
+      })
+    );
+
+    expect(rotatingMock).toHaveBeenCalledWith(
+      expect.stringContaining('api.jsonl'),
+      expect.objectContaining({
+        maxSize: 10 * 1024 * 1024,
+        maxFiles: 5,
+        formatter: expect.anything(),
+      })
+    );
   });
 });

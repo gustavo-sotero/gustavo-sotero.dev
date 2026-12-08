@@ -13,6 +13,10 @@ let configured = false;
 const appRootDir = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const logsDir = resolve(appRootDir, 'logs');
 
+/** Rotate a log file once it reaches 10 MiB, keeping 5 backups (~60 MiB total). */
+export const LOG_ROTATION_MAX_SIZE_BYTES = 10 * 1024 * 1024;
+export const LOG_ROTATION_MAX_FILES = 5;
+
 export async function setupLogger(): Promise<void> {
   if (configured) return;
   configured = true;
@@ -24,8 +28,11 @@ export async function setupLogger(): Promise<void> {
   if (env.NODE_ENV !== 'test') {
     try {
       await mkdir(logsDir, { recursive: true });
-      const { getFileSink } = await import('@logtape/file');
-      sinks.file = getFileSink(resolve(logsDir, 'worker.log'));
+      const { getRotatingFileSink } = await import('@logtape/file');
+      sinks.file = getRotatingFileSink(resolve(logsDir, 'worker.log'), {
+        maxSize: LOG_ROTATION_MAX_SIZE_BYTES,
+        maxFiles: LOG_ROTATION_MAX_FILES,
+      });
     } catch {
       console.warn('[Logger] @logtape/file not available');
     }
