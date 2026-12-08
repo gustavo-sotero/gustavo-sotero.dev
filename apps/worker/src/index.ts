@@ -20,7 +20,7 @@ import { type ImageOptimizePayload, processImageOptimize } from './jobs/imageOpt
 import { type PostPublishJobData, processPostPublish } from './jobs/postPublish';
 import { processRetention } from './jobs/retention';
 import { processTelegram, type TelegramJobPayload } from './jobs/telegram';
-import { closeCacheRedis } from './lib/cache';
+import { closeCacheRedis, getRedisMaxMemory } from './lib/cache';
 import { processOutboxEvents } from './lib/outbox-relay';
 import { createOutboxRelayPollGuard } from './lib/outbox-relay-poll-guard';
 import { logQueueSnapshots } from './lib/queue-observability';
@@ -45,6 +45,20 @@ import {
 const logger = getLogger();
 
 logger.info('Worker starting', { env: env.NODE_ENV, pid: process.pid });
+
+// Best-effort capacity warning: with no `maxmemory`, Redis (and therefore the
+// BullMQ job store) can grow until the host is out of memory.
+getRedisMaxMemory()
+  .then((maxMemory) => {
+    if (maxMemory === 0) {
+      logger.warn('Redis maxmemory is unset — queues can grow unbounded');
+    }
+  })
+  .catch((err) => {
+    logger.debug('Redis maxmemory check failed', {
+      error: err instanceof Error ? err.message : String(err),
+    });
+  });
 
 const workerConnection = parseRedisUrl(env.REDIS_URL);
 

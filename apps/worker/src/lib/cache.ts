@@ -43,3 +43,25 @@ export async function closeCacheRedis(): Promise<void> {
     redis.disconnect();
   });
 }
+
+/**
+ * Read the Redis server's configured `maxmemory` (bytes).
+ *
+ * Returns `null` when the command is unavailable or blocked (managed Redis can
+ * disable `CONFIG`). `0` means no limit is configured, which lets BullMQ grow
+ * unbounded. Never throws: the caller uses it for a best-effort startup warning.
+ */
+export async function getRedisMaxMemory(): Promise<number | null> {
+  try {
+    const result = await redis.config('GET', 'maxmemory');
+    const value = Array.isArray(result) ? result[1] : result;
+    const parsed = Number(value);
+
+    return Number.isFinite(parsed) ? parsed : null;
+  } catch (err) {
+    logger.debug('Unable to read Redis maxmemory', {
+      error: err instanceof Error ? err.message : String(err),
+    });
+    return null;
+  }
+}

@@ -37,7 +37,7 @@ export const telegramQueue = new Queue(
     attempts: 5,
     backoff: { type: 'exponential', delay: 1000 },
     removeOnComplete: { count: 100 },
-    removeOnFail: false,
+    removeOnFail: { count: 500 },
   })
 );
 
@@ -55,7 +55,7 @@ export const imageQueue = new Queue(
     attempts: 3,
     backoff: { type: 'exponential', delay: 1000 },
     removeOnComplete: { count: 100 },
-    removeOnFail: false,
+    removeOnFail: { count: 200 },
   })
 );
 
@@ -142,7 +142,7 @@ export async function enqueueImageOptimize(uploadId: string): Promise<void> {
       attempts: 3,
       backoff: { type: 'exponential', delay: 1000 },
       removeOnComplete: { count: 100 },
-      removeOnFail: false,
+      removeOnFail: { count: 200 },
     }
   );
 }
